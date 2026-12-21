@@ -5,7 +5,7 @@
  */
 
 // ── Data URLs ──────────────────────────────────────────────────────────────────
-const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname) || !window.location.hostname.includes('.') || window.location.hostname.endsWith('.ts.net');
 const DATA_BASE_URL = isLocal
     ? '../orange-dev-data/output/shared/contributors/'
     : 'https://raw.githubusercontent.com/bitcoindatalabs/orange-dev-data/main/output/shared/contributors/';
@@ -249,6 +249,10 @@ function renderHero(p) {
     const dlLink = dlUser
         ? `<a href="https://delvingbitcoin.org/u/${dlUser}" target="_blank" class="link-action"><i class="fas fa-comments"></i> Delving</a>`
         : '';
+    const bnocUser = p.bnoc_username_final;
+    const bnocLink = bnocUser
+        ? `<a href="https://bnoc.xyz/u/${esc(bnocUser)}" target="_blank" class="link-action"><i class="fas fa-network-wired"></i> b-NoC</a>`
+        : '';
     const xLink = p.github_twitter
         ? `<a href="https://x.com/${esc(p.github_twitter)}" target="_blank" class="link-action"><i class="fab fa-x-twitter"></i> @${esc(p.github_twitter)}</a>`
         : '';
@@ -278,6 +282,7 @@ function renderHero(p) {
                 <div class="hero-links">
                     ${ghLink}
                     ${dlLink}
+                    ${bnocLink}
                     ${xLink}
                     ${blogLink}
                 </div>
@@ -288,6 +293,7 @@ function renderHero(p) {
 function renderStatBar(p) {
     const mlTotal = (p.ml_threads || 0) + (p.ml_responses || 0);
     const dlTotal = (p.delving_threads || 0) + (p.delving_responses || 0);
+    const bnocTotal = (p.bnoc_threads || 0) + (p.bnoc_responses || 0);
     const isCreator = p.dev_type === 'Creator';
     const impactRaw = p.impact_score != null ? Number(p.impact_score) : null;
     const impactDisplay = isCreator ? 'Creator' : (impactRaw == null || isNaN(impactRaw) ? '—' : String(impactRaw));
@@ -300,9 +306,12 @@ function renderStatBar(p) {
         { label: 'Mailing List',     value: fmtNum(mlTotal, '0'),       sub: `${fmtNum(p.ml_threads,'0')}T / ${fmtNum(p.ml_responses,'0')}R` },
         { label: 'Delving Bitcoin',  value: fmtNum(dlTotal, '0'),       sub: `${fmtNum(p.delving_threads,'0')}T / ${fmtNum(p.delving_responses,'0')}R` },
     ];
+    if (bnocTotal > 0) {
+        stats.push({ label: 'b-NoC', value: fmtNum(bnocTotal, '0'), sub: `${fmtNum(p.bnoc_threads,'0')}T / ${fmtNum(p.bnoc_responses,'0')}R` });
+    }
 
     document.getElementById('profile-stat-bar-slot').innerHTML = `
-        <div class="stat-bar">
+        <div class="stat-bar" style="--stat-cols: ${stats.length}">
             ${stats.map(s => `
             <div class="stat-bar-item">
                 <span class="stat-bar-label">${s.label}</span>
@@ -428,8 +437,12 @@ function renderSocialFootprint(p) {
 
     const buildCard = (msg, label) => {
         if (!msg) return '';
-        const srcCls   = msg.source === 'mailing_list' ? 'msg-src-ml' : 'msg-src-delving';
-        const srcLabel = msg.source === 'mailing_list' ? 'Mailing List' : 'Delving Bitcoin';
+        const srcMeta = {
+            mailing_list: ['msg-src-ml', 'Mailing List'],
+            delving:      ['msg-src-delving', 'Delving Bitcoin'],
+            bnoc:         ['msg-src-bnoc', 'b-NoC'],
+        };
+        const [srcCls, srcLabel] = srcMeta[msg.source] || ['msg-src-delving', 'Delving Bitcoin'];
         const dateStr  = msg.date ? String(msg.date).slice(0, 10) : '';
         const subj     = esc(msg.subject || '(no subject)');
         const linkEl   = msg.link

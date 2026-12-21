@@ -313,7 +313,7 @@ body.header-scrolled .profile-topbar {
 /* ── Stat bar ────────────────────────────────────────────────────────────────── */
 .stat-bar {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(var(--stat-cols, 6), 1fr);
     gap: 1px;
     background: var(--border);
     border: 1px solid var(--border);
@@ -575,6 +575,11 @@ body.header-scrolled .profile-topbar {
 .msg-src-delving {
     background: rgba(59, 130, 246, 0.15);
     color: #3b82f6;
+}
+
+.msg-src-bnoc {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
 }
 
 .msg-date {

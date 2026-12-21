@@ -8,7 +8,7 @@
  */
 import { parquetRead } from 'https://cdn.jsdelivr.net/npm/hyparquet@1.17.1/+esm';
 
-const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname) || !window.location.hostname.includes('.') || window.location.hostname.endsWith('.ts.net');
 const DATA_BASE_URL = isLocal
     ? '../orange-dev-data/output/shared/contributors/'
     : 'https://raw.githubusercontent.com/bitcoindatalabs/orange-dev-data/main/output/shared/contributors/';
@@ -300,13 +300,14 @@ async function initDirectory() {
                         ...obj,
                         ml_total: (obj.ml_threads || 0) + (obj.ml_responses || 0),
                         delving_total: (obj.delving_threads || 0) + (obj.delving_responses || 0),
+                        bnoc_total: (obj.bnoc_threads || 0) + (obj.bnoc_responses || 0),
                     };
                 }).filter(c => {
                     // Strip out mapped profiles that have done nothing across the 4 pillars
                     const code = (c.total_commits || 0);
                     const bips = (c.bips_authored || 0);
                     const hybrid = (c.hybrid_score || 0);
-                    return hybrid > 0 || code > 0 || bips > 0 || c.ml_total > 0 || c.delving_total > 0 || c.dev_type === 'Creator';
+                    return hybrid > 0 || code > 0 || bips > 0 || c.ml_total > 0 || c.delving_total > 0 || c.bnoc_total > 0 || c.dev_type === 'Creator';
                 });
             },
             onError: (err) => { throw err; }
@@ -761,6 +762,7 @@ function renderProfile(p, isBasic = false) {
 
     const githubLink = p.github_url ? `<a href="${p.github_url}" target="_blank" class="social-link"><i class="fab fa-github"></i> GitHub</a>` : '';
     const delvingLink = p.delving_url ? `<a href="${p.delving_url}" target="_blank" class="social-link"><i class="fas fa-comments"></i> Delving Bitcoin</a>` : '';
+    const bnocLink = p.bnoc_url ? `<a href="${p.bnoc_url}" target="_blank" class="social-link"><i class="fas fa-network-wired"></i> b-NoC</a>` : '';
     const archetypeColor = getArchetypeColor(p.dev_type);
     const archetypeBadge = p.dev_type
         ? `<span style="background:${archetypeColor}22; color:${archetypeColor}; border:1px solid ${archetypeColor}44; padding:4px 12px; border-radius:8px; font-size:12px; font-weight:600;">${p.dev_type}</span>`
@@ -778,6 +780,11 @@ function renderProfile(p, isBasic = false) {
                     <span class="stat-label">Delving Bitcoin</span>
                     <span class="stat-value">${(p.delving_threads || 0) + (p.delving_responses || 0)}</span>
                 </div>
+                ${((p.bnoc_threads || 0) + (p.bnoc_responses || 0)) > 0 ? `
+                <div class="profile-stat-item">
+                    <span class="stat-label">b-NoC</span>
+                    <span class="stat-value">${(p.bnoc_threads || 0) + (p.bnoc_responses || 0)}</span>
+                </div>` : ''}
                 <div class="profile-stat-item">
                     <span class="stat-label">Reviews</span>
                     <span class="stat-value">${p.reviews_count || 0}</span>
@@ -812,8 +819,12 @@ function renderProfile(p, isBasic = false) {
     if (!isBasic && (p.first_message || p.last_message)) {
         const msgCard = (msg, label) => {
             if (!msg) return '';
-            const srcLabel = msg.source === 'mailing_list' ? 'Mailing List' : 'Delving Bitcoin';
-            const srcCls = msg.source === 'mailing_list' ? 'msg-src-ml' : 'msg-src-delving';
+            const srcMeta = {
+                mailing_list: ['Mailing List', 'msg-src-ml'],
+                delving:      ['Delving Bitcoin', 'msg-src-delving'],
+                bnoc:         ['b-NoC', 'msg-src-bnoc'],
+            };
+            const [srcLabel, srcCls] = srcMeta[msg.source] || ['Delving Bitcoin', 'msg-src-delving'];
             const dateStr = msg.date ? msg.date.slice(0, 10) : '';
             const subj = msg.subject ? msg.subject.replace(/</g, '&lt;').replace(/>/g, '&gt;') : '(no subject)';
             const linkEl = msg.link
@@ -862,6 +873,7 @@ function renderProfile(p, isBasic = false) {
                 <div style="display: flex; gap: 12px; margin-bottom: 12px;">
                     ${githubLink}
                     ${delvingLink}
+                    ${bnocLink}
                 </div>
             </div>
             
@@ -924,7 +936,7 @@ function renderProfile(p, isBasic = false) {
             }
             .profile-stats-grid {
                 display: grid;
-                grid-template-columns: repeat(4, 1fr);
+                grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
                 gap: 16px;
                 margin-top: 32px;
                 background: rgba(255,255,255,0.03);
@@ -1009,6 +1021,7 @@ function renderProfile(p, isBasic = false) {
             .msg-src { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 5px; }
             .msg-src-ml      { background: rgba(245,158,11,0.15); color: #f59e0b; }
             .msg-src-delving { background: rgba(59,130,246,0.15);  color: #3b82f6; }
+            .msg-src-bnoc    { background: rgba(16,185,129,0.15);  color: #10b981; }
             .msg-date { font-size: 11px; color: var(--text-secondary); opacity: 0.7; margin-left: auto; }
             .msg-subject { font-size: 13px; color: var(--text-primary); text-decoration: none; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
             a.msg-subject:hover { color: #E8916B; text-decoration: underline; }

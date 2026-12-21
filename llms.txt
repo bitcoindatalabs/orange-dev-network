@@ -8,7 +8,7 @@ Orange Dev Network is an interactive visualization tool that maps the social and
 - **Map Expertise**: Linking proposal authors to their social and technical contributions.
 
 ## Technical Stats
-- **Data Source**: Bitcoin-dev mailing list and Delving Bitcoin.
+- **Data Source**: Bitcoin-dev mailing list, Delving Bitcoin, and b-NoC (bnoc.xyz).
 - **Top Categories**: Mining, Mempool/Fees, Block Size Debate, Covenants, Taproot.
 
 *(Note: Live metrics regarding total messages, unique contributors, and top influencers are updated periodically and can be explored on the Interactive Map.)*

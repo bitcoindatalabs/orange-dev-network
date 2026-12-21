@@ -2,7 +2,7 @@
  * Ecosystem Portal - Landing Page Logic
  */
 
-const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname) || !window.location.hostname.includes('.') || window.location.hostname.endsWith('.ts.net');
 const SHARED_BASE = isLocal
     ? '../orange-dev-data/output/shared/'
     : 'https://raw.githubusercontent.com/bitcoindatalabs/orange-dev-data/main/output/shared/';
@@ -164,7 +164,7 @@ function renderDomainSummary(stats) {
     const values = [
         { label: 'Code contributors', icon: 'fas fa-laptop-code', value: groups.committers, note: 'Git committers and core PR participants' },
         { label: 'Review contributors', icon: 'fas fa-clipboard-check', value: groups.reviewers, note: 'Peer review and code feedback contributors' },
-        { label: 'Research contributors', icon: 'fas fa-flask', value: groups.research, note: 'Mailing list and Delving discussion participants' },
+        { label: 'Research contributors', icon: 'fas fa-flask', value: groups.research, note: 'Mailing list, Delving, and b-NoC discussion participants' },
         { label: 'BIP authors', icon: 'fas fa-file-signature', value: groups.standards, note: 'Standards authors and protocol specification contributors' },
         { label: 'All four domains', icon: 'fas fa-star', value: vennSummary.all_four, note: 'People active in Code, Review, Research, and Standards' }
     ];

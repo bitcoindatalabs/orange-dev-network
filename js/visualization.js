@@ -90,7 +90,7 @@ svg.call(zoom);
 function initViz() {
     updateDimensions();
 
-    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname) || !window.location.hostname.includes('.') || window.location.hostname.endsWith('.ts.net');
     const DATA_BASE = isLocal 
         ? "../orange-dev-data/output/" 
         : "https://raw.githubusercontent.com/bitcoindatalabs/orange-dev-data/main/output/";
