@@ -1,5 +1,5 @@
+# Bitcoin Data Labs — Orange Dev Network. All search and AI crawlers welcome.
 User-agent: *
 Allow: /
 
-# Sitemap
 Sitemap: https://network.bitcoindatalabs.org/sitemap.xml
