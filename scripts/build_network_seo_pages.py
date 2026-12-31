@@ -2,7 +2,7 @@
 """Build-time static SEO generator for Orange Dev Network (GitHub Actions).
 
 Fetches public JSON from bitcoindatalabs/orange-dev-data (or reads local fallback) and
-pre-renders crawlable HTML for Bitcoin Core Maintainers, Top Contributors, and 17
+pre-renders crawlable HTML for Bitcoin Core Maintainers, Top Contributors, and
 dedicated maintainer profiles (/maintainers/<login>/index.html) into OUT_DIR without
 committing generated HTML to Git. Omits personal contributor locations per privacy policy.
 """
@@ -34,6 +34,15 @@ def load_contributors() -> list[dict]:
     req = urllib.request.Request(RAW_CONTRIB, headers={"User-Agent": "BDL-SEO-Builder/1.0"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read().decode("utf-8"))
+
+
+# Automation accounts that carry maintainer metadata because maintainers run them. They can have no
+# login, so names are checked too.
+AUTOMATION_ACCOUNTS = {"merge-script", "bitcoin-core-merge-script"}
+
+
+def is_automation(c: dict) -> bool:
+    return any(str(c.get(k) or "").strip().lower() in AUTOMATION_ACCOUNTS for k in ("login", "name"))
 
 
 def slugify(s: str) -> str:
@@ -163,7 +172,7 @@ def main() -> int:
 
     as_of = dt.date.today().isoformat()
     contribs = load_contributors()
-    maintainers = [c for c in contribs if c.get("is_maintainer")]
+    maintainers = [c for c in contribs if c.get("is_maintainer") and not is_automation(c)]
     maintainers.sort(key=lambda x: (0 if str(x.get("maintainer_status")).lower() == "active" else 1, -int(x.get("total_commits") or 0)))
 
     mdir = out_dir / "maintainers"
